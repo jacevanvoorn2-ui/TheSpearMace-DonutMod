@@ -58,7 +58,7 @@ public final class DonutHudClient implements ClientModInitializer {
 			if (screen instanceof MenuScreen) {
 				return;
 			}
-			ScreenEvents.afterBackground(screen).register((s, g) -> {
+			ScreenEvents.afterBackground(screen).register((s, g, mouseX, mouseY, tickProgress) -> {
 				if (Config.I.tintMenus) {
 					int acc = Theme.accent();
 					g.fillGradient(0, 0, s.width, s.height, Colors.alpha(acc, 70), Colors.alpha(acc, 12));
