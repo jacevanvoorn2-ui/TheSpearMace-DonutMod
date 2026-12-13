@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "donuthud",
+	"version": "${version}",
+	"name": "DonutHUD",
+	"description": "Profit HUD, payment alerts, custom sky overlays, themed menus and TikTok-live mini games (wheel, horse race, raffle) for DonutSMP streamers.",
+	"authors": [
+		"You"
+	],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"nl.donuthud.DonutHudMod"
+		],
+		"client": [
+			"nl.donuthud.client.DonutHudClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
