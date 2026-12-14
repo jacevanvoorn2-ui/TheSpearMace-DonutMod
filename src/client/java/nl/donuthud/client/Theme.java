@@ -5,8 +5,8 @@ public final class Theme {
 	private Theme() {
 	}
 
-	public static final String[] NAMES = {"Donut Pink", "Ocean", "Emerald", "Gold", "Violet", "Crimson", "Custom"};
-	private static final int[] ACCENTS = {0xFFFF6FB5, 0xFF3EA6FF, 0xFF2ECC71, 0xFFFFC83D, 0xFF9B6BFF, 0xFFFF4D4D};
+	public static final String[] NAMES = {"Black & Gold", "Donut Pink", "Ocean", "Emerald", "Violet", "Crimson", "Custom"};
+	private static final int[] ACCENTS = {0xFFFFC83D, 0xFFFF6FB5, 0xFF3EA6FF, 0xFF2ECC71, 0xFF9B6BFF, 0xFFFF4D4D};
 
 	public static final int GREEN = 0xFF55FF7A;
 	public static final int RED = 0xFFFF5566;
@@ -22,11 +22,11 @@ public final class Theme {
 	}
 
 	public static int bg() {
-		return Colors.mix(0xFF0A0A12, accent(), 0.10f);
+		return Colors.mix(0xFF060606, accent(), 0.06f);
 	}
 
 	public static int panel() {
-		return Colors.mix(0xFF0A0A12, accent(), 0.24f);
+		return Colors.mix(0xFF0D0D0D, accent(), 0.14f);
 	}
 
 	public static int accentRaw(int index) {

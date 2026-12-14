@@ -77,4 +77,64 @@ public final class Sprite {
 			".hgg....",
 			"h......."
 	}, Map.of('w', 0xFFFFFFFF, 'b', 0xFFB8C4D8, 'g', 0xFFFFC83D, 'h', 0xFF8B5A2B));
+
+	/** A round donut with pink glaze and sprinkles, generated from a ring mask. */
+	private static Sprite donut(int size) {
+		String[] rows = new String[size];
+		double c = (size - 1) / 2.0;
+		double outer = size / 2.0 - 0.3;
+		double inner = size * 0.2;
+		char[] sprinkle = {'s', 't', 'u'};
+		int n = 0;
+		for (int y = 0; y < size; y++) {
+			StringBuilder sb = new StringBuilder();
+			for (int x = 0; x < size; x++) {
+				double d = Math.hypot(x - c, y - c);
+				if (d > outer || d < inner) {
+					sb.append('.');
+				} else if (d > outer - 1.1) {
+					sb.append('d');
+				} else {
+					boolean spr = size >= 10 && ((x * 7 + y * 13) % 11 == 0);
+					sb.append(spr ? sprinkle[n++ % 3] : ((x + y) % 5 == 0 ? 'G' : 'g'));
+				}
+			}
+			rows[y] = sb.toString();
+		}
+		return new Sprite(rows, Map.of('d', 0xFFD9A05B, 'g', 0xFFFF7EB6, 'G', 0xFFFFA8D0,
+				's', 0xFFFFFFFF, 't', 0xFF6BE3FF, 'u', 0xFFFFE680));
+	}
+
+	public static final Sprite DONUT = donut(12);
+	public static final Sprite DONUT_SMALL = donut(8);
+
+	public static final Sprite HEART = new Sprite(new String[] {
+			".hh.hh.",
+			"hlhhhhh",
+			"hhhhhhh",
+			".hhhhh.",
+			"..hhh..",
+			"...h..."
+	}, Map.of('h', 0xFFFF4D6D, 'l', 0xFFFFB3C1));
+
+	public static final Sprite STAR = new Sprite(new String[] {
+			"...y...",
+			"...y...",
+			"yyyyyyy",
+			".yyyyy.",
+			"..yyy..",
+			".yy.yy.",
+			".y...y."
+	}, Map.of('y', 0xFFFFD23F));
+
+	public static final Sprite GIFT = new Sprite(new String[] {
+			"..rr.rr.",
+			"...rrr..",
+			"bbbrrbbb",
+			"bbbrrbbb",
+			"rrrrrrrr",
+			"bbbrrbbb",
+			"bbbrrbbb",
+			"bbbrrbbb"
+	}, Map.of('r', 0xFFFF4D6D, 'b', 0xFF7B5CFF));
 }

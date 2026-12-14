@@ -68,12 +68,18 @@ public final class ProfitTracker {
 		while (RECENT.size() > 20) {
 			RECENT.remove(RECENT.size() - 1);
 		}
+		Stats.onPayment(kind, amount, who);
+		if (kind == Kind.SENT) {
+			PayConfirm.onServerPaid(who, amount);
+		}
 		Config.I.lifetimeProfit += kind.positive ? amount : -amount;
 		Config.save();
 		Alerts.push(kind, amount, who);
 	}
 
 	public static void reset() {
+		History.saveCurrent();
+		Stats.resetSession();
 		received = 0;
 		sent = 0;
 		sold = 0;

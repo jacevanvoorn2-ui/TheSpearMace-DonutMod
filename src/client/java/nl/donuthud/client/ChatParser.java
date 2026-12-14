@@ -1,20 +1,36 @@
 package nl.donuthud.client;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import net.minecraft.network.chat.Component;
 
+import net.fabricmc.loader.api.FabricLoader;
+
 import nl.donuthud.DonutHudMod;
 
 /**
  * Reads server (system) messages and turns them into profit events.
- * Only system messages are used, and the patterns are anchored to the start of the line,
- * so other players cannot fake a payment by typing it in public chat.
+ * Only system messages are used and the patterns only allow [tags] and symbols in front of the line,
+ * so other players cannot fake a payment by typing it in chat ("Name: X paid you $1M" never matches).
+ *
+ * Money-looking lines are also kept in a small log (menu -> Profit) so that you can see exactly what
+ * your server sends, and which lines were recognised.
  */
 public final class ChatParser {
 	private ChatParser() {
 	}
+
+	public record Seen(String text, boolean matched, long time) {
+	}
+
+	private static final Pattern MONEY_HINT = Pattern.compile("(?i)\\$|\\b(paid|pay|sold|sell|bought|buy|balance|money|received|payment)\\b");
+	private static final List<Seen> SEEN = new ArrayList<>();
 
 	private static Pattern received;
 	private static Pattern sent;
@@ -38,6 +54,10 @@ public final class ChatParser {
 		}
 	}
 
+	public static List<Seen> seen(int n) {
+		return new ArrayList<>(SEEN.subList(Math.max(0, SEEN.size() - n), SEEN.size()));
+	}
+
 	public static void onGameMessage(Component message, boolean overlay) {
 		if (overlay || received == null) {
 			return;
@@ -46,11 +66,29 @@ public final class ChatParser {
 	}
 
 	static void handle(String text) {
-		if (tryMatch(received, Kind.RECEIVED, text)
+		boolean matched = tryMatch(received, Kind.RECEIVED, text)
 				|| tryMatch(sent, Kind.SENT, text)
 				|| tryMatch(sold, Kind.SOLD, text)
-				|| tryMatch(bought, Kind.BOUGHT, text)) {
-			return;
+				|| tryMatch(bought, Kind.BOUGHT, text);
+		if (MONEY_HINT.matcher(text).find()) {
+			remember(text, matched);
+		}
+	}
+
+	private static void remember(String text, boolean matched) {
+		String t = text.length() > 160 ? text.substring(0, 160) : text;
+		SEEN.add(new Seen(t, matched, System.currentTimeMillis()));
+		while (SEEN.size() > 40) {
+			SEEN.remove(0);
+		}
+		if (Config.I.captureChat) {
+			try {
+				Path p = FabricLoader.getInstance().getConfigDir().resolve("donuthud-chatlog.txt");
+				Files.writeString(p, (matched ? "[OK] " : "[??] ") + t + System.lineSeparator(),
+						StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+			} catch (Exception ignored) {
+				// logging is optional
+			}
 		}
 	}
 

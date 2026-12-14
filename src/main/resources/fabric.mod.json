@@ -2,8 +2,8 @@
 	"schemaVersion": 1,
 	"id": "donuthud",
 	"version": "${version}",
-	"name": "DonutHUD",
-	"description": "Profit HUD, payment alerts, custom sky overlays, themed menus and TikTok-live mini games (wheel, horse race, raffle) for DonutSMP streamers.",
+	"name": "TheSpearMace's Donutmod - Ultimate Edition 2.0",
+	"description": "Profit HUD, TikTok LIVE giveaways and mini games, pay confirm, custom skies and a black-and-gold menu.",
 	"authors": [
 		"You"
 	],

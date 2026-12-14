@@ -78,4 +78,29 @@ public final class Colors {
 		}
 		return argb(255, (int) (r * 255), (int) (g * 255), (int) (b * 255));
 	}
+
+	/** Returns {h, s, v}, each 0..1. */
+	public static float[] toHsv(int color) {
+		float r = ((color >> 16) & 255) / 255f;
+		float g = ((color >> 8) & 255) / 255f;
+		float b = (color & 255) / 255f;
+		float max = Math.max(r, Math.max(g, b));
+		float min = Math.min(r, Math.min(g, b));
+		float d = max - min;
+		float h;
+		if (d == 0) {
+			h = 0;
+		} else if (max == r) {
+			h = ((g - b) / d) % 6f;
+		} else if (max == g) {
+			h = (b - r) / d + 2f;
+		} else {
+			h = (r - g) / d + 4f;
+		}
+		h /= 6f;
+		if (h < 0) {
+			h += 1f;
+		}
+		return new float[] {h, max == 0 ? 0 : d / max, max};
+	}
 }

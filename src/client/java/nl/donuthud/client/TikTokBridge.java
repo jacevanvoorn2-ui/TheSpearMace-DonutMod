@@ -15,7 +15,6 @@ import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 
 import nl.donuthud.DonutHudMod;
-import nl.donuthud.client.game.GameManager;
 
 /**
  * A tiny HTTP receiver on 127.0.0.1 (this computer only). The small Node script in tiktok-bridge/
@@ -139,10 +138,35 @@ public final class TikTokBridge {
 		byte[] body = in.readNBytes(contentLength);
 		try {
 			JsonObject o = JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonObject();
-			String user = clean(o.get("user").getAsString(), 32);
-			String comment = clean(o.get("comment").getAsString(), 200);
-			if (!user.isEmpty() && !comment.isEmpty()) {
-				Minecraft.getInstance().execute(() -> GameManager.onViewerChat(user, comment));
+			String type = o.has("type") ? o.get("type").getAsString() : "chat";
+			String user = o.has("user") ? clean(o.get("user").getAsString(), 32) : "";
+			int count = o.has("count") ? Math.max(0, Math.min(1_000_000, o.get("count").getAsInt())) : 1;
+			Minecraft mc = Minecraft.getInstance();
+			switch (type) {
+				case "chat":
+					String comment = o.has("comment") ? clean(o.get("comment").getAsString(), 200) : "";
+					if (!user.isEmpty() && !comment.isEmpty()) {
+						mc.execute(() -> TikTokEvents.chat(user, comment));
+					}
+					break;
+				case "gift":
+					String gift = o.has("gift") ? clean(o.get("gift").getAsString(), 40) : "a gift";
+					mc.execute(() -> TikTokEvents.gift(user, gift, count));
+					break;
+				case "follow":
+					mc.execute(() -> TikTokEvents.follow(user));
+					break;
+				case "share":
+					mc.execute(() -> TikTokEvents.share(user));
+					break;
+				case "like":
+					mc.execute(() -> TikTokEvents.like(count));
+					break;
+				case "viewers":
+					mc.execute(() -> TikTokEvents.viewers(count));
+					break;
+				default:
+					break;
 			}
 			respond(out, 200, "ok");
 		} catch (Exception e) {

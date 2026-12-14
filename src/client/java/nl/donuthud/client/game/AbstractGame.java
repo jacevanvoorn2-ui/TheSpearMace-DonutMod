@@ -41,6 +41,25 @@ public abstract class AbstractGame {
 		return true;
 	}
 
+	/** True for games that stay open and never time out (none right now). */
+	public boolean isContinuous() {
+		return false;
+	}
+
+	/**
+	 * Every TikTok chat message arrives here while this game is the active one.
+	 * By default the game's own keyword AND the universal join keyword (!join) add the viewer.
+	 */
+	public void onMessage(String user, String message) {
+		if (message.equalsIgnoreCase(keyword()) || message.equalsIgnoreCase(nl.donuthud.client.Config.I.joinKeyword)) {
+			add(user);
+		}
+	}
+
+	public boolean remove(String name) {
+		return state == State.LOBBY && entries.removeIf(e -> e.equalsIgnoreCase(name));
+	}
+
 	public void start(long now) {
 		state = State.RUNNING;
 		startMs = now;
